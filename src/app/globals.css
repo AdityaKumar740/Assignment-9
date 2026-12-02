@@ -1,26 +1,74 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #fffaf3;
+  --foreground: #241913;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-cream: #fff8e9;
+  --color-red: #b72f25;
+  --color-red-dark: #8f2119;
+  --color-orange: #ed7d32;
+  --color-ink: #241913;
+  --font-sans: var(--font-dm-sans);
+  --font-display: var(--font-fraunces);
+  --radius-card: 1.25rem;
+  --shadow-card: 0 12px 32px rgba(72, 46, 27, 0.08);
+  --shadow-popover: 0 20px 50px rgba(45, 28, 17, 0.16);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
+* { box-sizing: border-box; }
 
 body {
+  margin: 0;
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-dm-sans), sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
+
+html { scroll-behavior: smooth; }
+.font-display { font-family: var(--font-fraunces), serif; }
+
+:focus-visible {
+  outline: 3px solid rgba(237, 125, 50, 0.6);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: #f5c29a;
+  color: #241913;
+}
+
+.surface-card {
+  border: 1px solid rgba(36, 25, 19, 0.08);
+  border-radius: 1.25rem;
+  background: #fff;
+  box-shadow: 0 12px 32px rgba(72, 46, 27, 0.08);
+}
+
+.pizza-visual,
+.mini-pizza {
+  background:
+    radial-gradient(circle at 28% 32%, #b84b32 0 5%, transparent 5.5%),
+    radial-gradient(circle at 68% 27%, #c99a42 0 6%, transparent 6.5%),
+    radial-gradient(circle at 72% 68%, #b84b32 0 5%, transparent 5.5%),
+    radial-gradient(circle at 34% 70%, #c99a42 0 6%, transparent 6.5%),
+    radial-gradient(circle at 50% 48%, #f4cf78 0 11%, transparent 11.5%),
+    radial-gradient(circle, #ffd97a 0 62%, #d99a52 63% 67%, #b96a32 68% 71%, #e4ad63 72%);
+  border: 8px solid #d99a52;
+}
+
+.topping, .basil { position: absolute; border-radius: 999px; }
+.topping { height: 13%; width: 13%; background: #a72d22; box-shadow: inset 0 0 0 3px rgba(112, 30, 20, 0.12); }
+.topping-one { left: 22%; top: 22%; }
+.topping-two { right: 18%; top: 42%; }
+.topping-three { left: 38%; bottom: 15%; }
+.basil { height: 9%; width: 18%; background: #5e7d3d; transform: rotate(35deg); }
+.basil-one { left: 48%; top: 15%; }
+.basil-two { left: 17%; bottom: 32%; transform: rotate(-20deg); }
+.basil-three { right: 22%; bottom: 18%; transform: rotate(80deg); }
+.mini-pizza { border: 5px solid #d99a52; box-shadow: 0 16px 25px rgba(107, 55, 28, 0.16); }
