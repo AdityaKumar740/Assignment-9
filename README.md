@@ -17,9 +17,46 @@ The installed Better Auth version is 1.7.29. The Better Auth routes are mounted 
 
 Better Auth stores sessions in MongoDB and maintains the browser session using its secure session cookie. Client components can retrieve reactive session data through `authClient.useSession()`, and server components can call `getServerSession()` from `src/lib/auth.ts`. Sign out with `authClient.signOut()`.
 
+## Menu API
+
+The homepage and Browse Menu read live menu data from `GET /api/menu-items`; no menu items are hardcoded in the UI. The route reads approved, available documents from the `menuItems` collection and joins each `vendorId` to the Better Auth `user` collection for the vendor's `businessName`.
+
+| Query | Description |
+| --- | --- |
+| `q` | Optional case-insensitive search by item name. |
+| `limit` | Number of items to return (1–48, default 9). |
+| `page` | 1-based page number. |
+| `category` | Optional exact category filter, such as `Classic Pizzas`. |
+| `location` | Optional exact location filter. |
+| `sort` | `newest` (default), `price-asc`, or `price-desc`. |
+
+Responses use the shape `{ "items": MenuItem[], "total": number, "page": number, "limit": number, "totalPages": number, "locations": string[] }`. Only `status: "approved"` items with availability on are public. Errors return `{ "error": string, "message": string }` with a `400` or `500` status.
+
+`GET /api/menu-items/[id]` returns `{ "item": MenuItem }` for a single approved, available item, or `404` when it is missing, pending, rejected, or unavailable.
+
+### Vendor menu APIs
+
+Vendor routes require a Better Auth session for a user whose role is `vendor`. They read and write only that vendor's documents.
+
+| Method | Route | Description |
+| --- | --- | --- |
+| `GET` | `/api/vendor/menu-items` | List the signed-in vendor's items, including approval and availability status. |
+| `POST` | `/api/vendor/menu-items` | Create an item. New items start as `pending`. |
+| `GET` | `/api/vendor/menu-items/[id]` | Read one of the vendor's items. |
+| `PATCH` | `/api/vendor/menu-items/[id]` | Update details or toggle `isAvailable`. Detail changes to approved or rejected items reset them to `pending`. |
+| `DELETE` | `/api/vendor/menu-items/[id]` | Delete one of the vendor's items. |
+
+For local demos, seed sample vendors and approved menu items with:
+
+```bash
+npm run seed:menu
+```
+
+The seed script is optional and keeps all demo content in MongoDB, not in the frontend. Skip it in production and publish real approved items through your vendor workflow.
+
 ## Backend JWT contract
 
-This repository does not include the backend. The local handoff values are:
+This repository includes the public menu routes at `/api/menu-items` and the session-protected vendor menu routes at `/api/vendor/menu-items`. Other authenticated business APIs live in the separate backend. The local handoff values are:
 
 | Setting | Value |
 | --- | --- |

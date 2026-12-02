@@ -15,6 +15,14 @@ export function SignInForm() {
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+  const [redirectTo] = useState(() => {
+    if (typeof window === "undefined") {
+      return "/";
+    }
+
+    const next = new URLSearchParams(window.location.search).get("next");
+    return next && next.startsWith("/") && !next.startsWith("//") ? next : "/";
+  });
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -26,7 +34,7 @@ export function SignInForm() {
       const result = await authClient.signIn.email({
         email: String(formData.get("email") ?? ""),
         password: String(formData.get("password") ?? ""),
-        callbackURL: "/",
+        callbackURL: redirectTo,
       });
 
       if (result.error) {
@@ -34,7 +42,7 @@ export function SignInForm() {
         return;
       }
 
-      router.replace("/");
+      router.replace(redirectTo);
       router.refresh();
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : "Unable to sign in. Please try again.");
@@ -49,7 +57,7 @@ export function SignInForm() {
     try {
       const result = await authClient.signIn.social({
         provider: "google",
-        callbackURL: "/",
+        callbackURL: redirectTo,
       });
       if (result.error) {
         setErrorMessage(result.error.message ?? "Google sign-in could not be started.");
